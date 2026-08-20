@@ -1,0 +1,80 @@
+<div class="page">
+  <div class="background"></div>
+  <div class="background-overlay"></div>
+
+  <main class="content">
+    <header class="hero">
+      <div class="music-icon">🎵</div>
+      <h1>Bhojpuri Maifil</h1>
+      <p class="subtitle">Bhojpuri Top 20</p>
+      <div class="track-count">{{ songs.length }} Tracks</div>
+    </header>
+
+    <section class="moods">
+      <button class="mood-btn" (click)="searchText=''">🥃 <span>Desi Mood</span></button>
+      <button class="mood-btn" (click)="searchText='Pawan'">🎤 <span>Pawan Hits</span></button>
+      <button class="mood-btn" (click)="searchText='Khesari'">❤️ <span>Khesari Hits</span></button>
+    </section>
+
+    <div class="search-wrapper">
+      <span class="search-icon">⌕</span>
+      <input [(ngModel)]="searchText" placeholder="Search Bhojpuri songs...">
+      <button *ngIf="searchText" class="clear-search" (click)="searchText=''">×</button>
+    </div>
+
+    <section class="song-list">
+      <div *ngFor="let song of filteredSongs; let i=index"
+           class="song-row"
+           [class.active]="song.id === currentSong.id && isPlaying"
+           (click)="playSong(i)">
+        <div class="rank">{{ song.id.toString().padStart(2,'0') }}</div>
+        <div class="song-info">
+          <div class="song-title">{{ song.title }}</div>
+          <div class="artist">{{ song.artist }}</div>
+        </div>
+        <div class="song-duration">{{ song.duration }}</div>
+        <button class="row-play" (click)="$event.stopPropagation(); playSong(i)">
+          {{ song.id === currentSong.id && isPlaying ? '❚❚' : '▶' }}
+        </button>
+      </div>
+
+      <div *ngIf="filteredSongs.length === 0" class="empty">
+        <div class="empty-icon">🎵</div>
+        <p>No song found</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="player">
+    <div class="player-inner">
+      <div class="now-playing">
+        <div class="vinyl"><div class="vinyl-center">♪</div></div>
+        <div class="now-info">
+          <div class="now-title">{{ currentSong.title }}</div>
+          <div class="now-artist">{{ currentSong.artist }}</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="control" [class.active-control]="isShuffle" (click)="isShuffle=!isShuffle">🔀</button>
+        <button class="control" (click)="previousSong()">⏮</button>
+        <button class="main-play" (click)="togglePlay()">{{ isPlaying ? '❚❚' : '▶' }}</button>
+        <button class="control" (click)="nextSong()">⏭</button>
+        <button class="control" [class.active-control]="isRepeat" (click)="isRepeat=!isRepeat">🔁</button>
+      </div>
+
+      <div class="progress-area">
+        <span>{{ formatTime(currentTime) }}</span>
+        <input class="progress" type="range" min="0" [max]="duration || 0" [value]="currentTime" (input)="seek($event)">
+        <span>{{ formatTime(duration) }}</span>
+      </div>
+
+      <div class="volume">
+        <span>🔊</span>
+        <input type="range" min="0" max="1" step="0.01" [value]="volume" (input)="changeVolume($event)">
+      </div>
+    </div>
+  </footer>
+
+  <audio #audioPlayer preload="metadata"></audio>
+</div>
